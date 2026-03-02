@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FridgeChef — AI Recipe Generator</title>
+  <meta name="description" content="Upload a photo of your fridge and discover amazing recipes you can make today." />
+  <meta name="theme-color" content="#2c1508" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ─── Background ────────────────────────────────────────────────────── -->
+  <!-- Photo layer: fixed full-screen food photography -->
+  <div class="bg-photo"  aria-hidden="true"></div>
+  <!-- Warm overlay for depth and readability -->
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <button class="logo" onclick="resetApp()" aria-label="FridgeChef — go to start">
+        <span class="logo-icon">🍳</span>
+        <span class="logo-text">FridgeChef</span>
+      </button>
+      <button class="saved-btn" id="savedBtn" onclick="toggleDrawer()" aria-label="View saved recipes">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+        </svg>
+        <span>Saved</span>
+        <span class="badge-count" id="savedCount" aria-live="polite">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ─── Step Progress Bar ──────────────────────────────────────────────── -->
+  <div class="step-bar" id="stepBar" aria-label="Progress">
+    <div class="step active" id="step1">
+      <div class="step-dot"><span>1</span></div>
+      <div class="step-label">Upload Photo</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step2">
+      <div class="step-dot"><span>2</span></div>
+      <div class="step-label">Review Ingredients</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step3">
+      <div class="step-dot"><span>3</span></div>
+      <div class="step-label">Get Recipes</div>
+    </div>
+  </div>
+
+  <!-- ─── Main Content ───────────────────────────────────────────────────── -->
+  <main class="main" id="main">
+
+    <!-- Screen 1: Upload -->
+    <section class="screen active" id="uploadScreen" aria-label="Upload photo">
+      <div class="hero">
+        <h1>What's in your fridge?</h1>
+        <p>Snap or upload a photo — our AI chef will identify your ingredients<br>and suggest delicious recipes you can make right now.</p>
+      </div>
+
+      <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Drop image here or click to upload">
+        <div class="drop-zone-content">
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity=".45">
+              <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drag &amp; drop a photo here</p>
+          <p class="drop-subtitle">Supports JPEG, PNG, WebP — max 20 MB</p>
+          <div class="upload-actions">
+            <label class="btn btn-primary">
+              <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" hidden />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
+              </svg>
+              Upload Photo
+            </label>
+            <label class="btn btn-outline">
+              <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
+                <circle cx="12" cy="13" r="4"/>
+              </svg>
+              Take Photo
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Image Preview (hidden until file selected) -->
+      <div class="preview-wrap" id="previewWrap" hidden>
+        <div class="preview-card">
+          <img id="previewImg" alt="Selected photo preview" />
+          <button class="change-btn" onclick="resetUpload()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
+            </svg>
+            Change photo
+          </button>
+        </div>
+        <button class="btn btn-primary btn-lg" id="analyseBtn" onclick="startAnalysis()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          Identify Ingredients
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 2: Ingredients -->
+    <section class="screen" id="ingredientsScreen" aria-label="Review ingredients" hidden>
+      <div class="screen-head">
+        <button class="back-btn" onclick="showScreen('upload')" aria-label="Go back to upload">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Back
+        </button>
+        <div class="screen-title">
+          <h2>Found Ingredients</h2>
+          <p id="ingredientSummary">Edit ingredients before finding recipes.</p>
+        </div>
+      </div>
+
+      <div class="thumb-row" id="thumbRow">
+        <img id="thumbImg" alt="Your photo" />
+      </div>
+
+      <div class="ingredient-editor">
+        <p class="editor-hint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Tap × to remove • type below to add more
+        </p>
+        <div class="chip-wrap" id="chipWrap" aria-label="Ingredient list"></div>
+        <div class="add-row">
+          <input
+            type="text"
+            id="addInput"
+            class="add-input"
+            placeholder="Add an ingredient…"
+            maxlength="60"
+            onkeydown="onAddKeydown(event)"
+            aria-label="New ingredient name"
+          />
+          <button class="btn btn-secondary" onclick="addIngredient()">Add</button>
+        </div>
+      </div>
+
+      <div class="fixed-cta">
+        <button class="btn btn-primary btn-lg" id="recipesBtn" onclick="startRecipeGeneration()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2l.01.01M7 2l.01.01M11 2l.01.01M15 2l.01.01M3 6a4 4 0 004 4 4 4 0 004-4M3 10v10a2 2 0 002 2h14a2 2 0 002-2V10"/>
+          </svg>
+          Find Recipes
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: Recipes -->
+    <section class="screen" id="recipesScreen" aria-label="Recipe suggestions" hidden>
+      <div class="screen-head">
+        <button class="back-btn" onclick="showScreen('ingredients')" aria-label="Go back to ingredients">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          Back
+        </button>
+        <div class="screen-title">
+          <h2>Recipe Suggestions</h2>
+          <p id="recipeSummary">Based on your ingredients</p>
+        </div>
+      </div>
+
+      <div class="tab-row" role="tablist" aria-label="Filter recipes">
+        <button class="tab active" id="tabAvail" role="tab" aria-selected="true" onclick="switchTab('available')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Use What I Have
+          <span class="tab-badge" id="countAvail">0</span>
+        </button>
+        <button class="tab" id="tabExtra" role="tab" aria-selected="false" onclick="switchTab('extra')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Need a Few More
+          <span class="tab-badge" id="countExtra">0</span>
+        </button>
+      </div>
+
+      <div class="recipes-grid" id="recipesGrid" role="tabpanel"></div>
+    </section>
+
+  </main>
+
+  <!-- ─── Loading Overlay ────────────────────────────────────────────────── -->
+  <div class="loading-overlay" id="loadingOverlay" hidden aria-live="polite" aria-busy="true">
+    <div class="loading-card">
+      <div class="chef-spin" aria-hidden="true">👨‍🍳</div>
+      <div class="dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="loading-msg" id="loadingMsg">Analysing your photo…</p>
+    </div>
+  </div>
+
+  <!-- ─── Saved Recipes Drawer ───────────────────────────────────────────── -->
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer()" hidden></div>
+  <aside class="drawer" id="savedDrawer" aria-label="Saved recipes" hidden>
+    <div class="drawer-head">
+      <h3>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="1" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+        </svg>
+        Saved Recipes
+      </h3>
+      <button class="icon-btn" onclick="toggleDrawer()" aria-label="Close saved recipes">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <!-- ─── Recipe Detail Modal ───────────────────────────────────────────── -->
+  <div class="modal-backdrop" id="detailBackdrop" onclick="closeDetail()" hidden></div>
+  <div class="modal detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="Recipe detail" hidden>
+    <div class="modal-head">
+      <button class="icon-btn" onclick="closeDetail()" aria-label="Close recipe detail">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+
+  <!-- ─── Email Modal ────────────────────────────────────────────────────── -->
+  <div class="modal-backdrop" id="emailBackdrop" onclick="closeEmailModal()" hidden></div>
+  <div class="modal email-modal" id="emailModal" role="dialog" aria-modal="true" aria-label="Email recipe" hidden>
+    <div class="modal-head">
+      <h3>📧 Email This Recipe</h3>
+      <button class="icon-btn" onclick="closeEmailModal()" aria-label="Close email dialog">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>Enter your email and we'll send the full recipe with instructions.</p>
+      <label class="field-label" for="emailInput">Your email address</label>
+      <input
+        type="email"
+        id="emailInput"
+        class="field-input"
+        placeholder="you@example.com"
+        onkeydown="onEmailKeydown(event)"
+        autocomplete="email"
+      />
+      <button class="btn btn-primary btn-lg" id="sendEmailBtn" onclick="sendEmail()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        Send Recipe
+      </button>
+    </div>
+  </div>
+
+  <!-- ─── Toast ──────────────────────────────────────────────────────────── -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
