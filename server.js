@@ -194,13 +194,24 @@ Return ONLY the JSON array — no explanation, no markdown.${langInstruction(lan
 // ── POST /api/recipes ─────────────────────────────────────────
 app.post('/api/recipes', async (req, res) => {
   try {
-    const { ingredients, lang = 'en' } = req.body;
+    const { ingredients, lang = 'en', cuisine = 'any' } = req.body;
     if (!ingredients?.length) {
       return res.status(400).json({ error: 'At least one ingredient is required.' });
     }
 
     const list = ingredients.map(i => (typeof i === 'string' ? i : i.name)).join(', ');
-    console.log(`→ /api/recipes  lang=${lang}  ingredients: ${list.slice(0, 100)}`);
+    console.log(`→ /api/recipes  lang=${lang}  cuisine=${cuisine}  ingredients: ${list.slice(0, 100)}`);
+
+    // Build cuisine constraint line for the prompt
+    const cuisineNames = {
+      chinese: 'Chinese',
+      italian: 'Italian',
+      french:  'French',
+      western: 'Western / American',
+    };
+    const cuisineConstraint = (cuisine && cuisine !== 'any' && cuisineNames[cuisine])
+      ? `\nIMPORTANT: All 3 recipes MUST be ${cuisineNames[cuisine]} cuisine. Every recipe must be a recognisable ${cuisineNames[cuisine]} dish.`
+      : '\nChoose 3 diverse recipes from any cuisine that best suit the ingredients.';
 
     const response = await anthropic.messages.create({
       model:      'claude-sonnet-4-6',
@@ -208,12 +219,13 @@ app.post('/api/recipes', async (req, res) => {
       messages: [{
         role: 'user',
         content: `I have these ingredients: ${list}
+${cuisineConstraint}
 
-Suggest 5 diverse, delicious, and achievable recipes. Include:
-- 2–3 recipes using ONLY (or predominantly) the ingredients I already have
-- 2–3 recipes that need just 1–4 extra common grocery items
+Suggest 3 delicious and achievable recipes. Include a mix of:
+- Recipes using ONLY (or predominantly) the ingredients I already have
+- Recipes that need just 1–4 extra common grocery items
 
-Return a JSON array of exactly 5 recipe objects, each with this exact schema:
+Return a JSON array of exactly 3 recipe objects, each with this exact schema:
 {
   "id": "recipe-1",
   "name": "Recipe Name",
@@ -235,7 +247,7 @@ Rules:
 - "extraIngredients" is [] when recipe uses only available ingredients
 - "availableIngredients" lists only ingredients from my list that this recipe uses
 - "instructions" has 4–8 clear steps
-- Use ids "recipe-1" through "recipe-5"
+- Use ids "recipe-1" through "recipe-3"
 
 Return ONLY the JSON array — no markdown, no explanation.${langInstruction(lang)}`
       }]

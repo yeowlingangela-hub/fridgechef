@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FridgeChef — AI Recipe Generator</title>
   <meta name="description" content="Upload a photo of your fridge and discover amazing recipes you can make today." />
-  <meta name="theme-color" content="#3d0e1e" />
+  <meta name="theme-color" content="#722F37" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700;1,800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- ─── Background ────────────────────────────────────────────────────── -->
+  <!-- ─── Background ──────────────────────────────────────────── -->
   <div class="bg-photo"  aria-hidden="true"></div>
   <div class="bg-overlay" aria-hidden="true"></div>
 
-  <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+  <!-- ─── Header ──────────────────────────────────────────────── -->
   <header class="header">
     <div class="header-inner">
       <button class="logo" onclick="resetApp()" aria-label="FridgeChef — go to start">
@@ -28,16 +28,13 @@
       <!-- Language Selector -->
       <div class="lang-selector" role="group" aria-label="Language selector">
         <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')" aria-label="English">
-          <span class="lang-flag">🇬🇧</span>
-          <span class="lang-code">EN</span>
+          <span class="lang-flag">🇬🇧</span><span class="lang-code">EN</span>
         </button>
         <button class="lang-btn" data-lang="zh" onclick="setLanguage('zh')" aria-label="Mandarin Chinese">
-          <span class="lang-flag">🇨🇳</span>
-          <span class="lang-code">中文</span>
+          <span class="lang-flag">🇨🇳</span><span class="lang-code">中文</span>
         </button>
         <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')" aria-label="French">
-          <span class="lang-flag">🇫🇷</span>
-          <span class="lang-code">FR</span>
+          <span class="lang-flag">🇫🇷</span><span class="lang-code">FR</span>
         </button>
       </div>
 
@@ -51,30 +48,39 @@
     </div>
   </header>
 
-  <!-- ─── Step Progress Bar ──────────────────────────────────────────────── -->
+  <!-- ─── Step Progress Bar (4 steps) ─────────────────────────── -->
   <div class="step-bar" id="stepBar" aria-label="Progress">
     <div class="step active" id="step1">
       <div class="step-dot"><span>1</span></div>
-      <div class="step-label" data-i18n="step1">Upload Photo</div>
+      <div class="step-label" data-i18n="step1">Upload</div>
     </div>
     <div class="step-connector"></div>
     <div class="step" id="step2">
       <div class="step-dot"><span>2</span></div>
-      <div class="step-label" data-i18n="step2">Review Ingredients</div>
+      <div class="step-label" data-i18n="step2">Ingredients</div>
     </div>
     <div class="step-connector"></div>
     <div class="step" id="step3">
       <div class="step-dot"><span>3</span></div>
-      <div class="step-label" data-i18n="step3">Get Recipes</div>
+      <div class="step-label" data-i18n="step3">Cuisine</div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step4">
+      <div class="step-dot"><span>4</span></div>
+      <div class="step-label" data-i18n="step4">Recipes</div>
     </div>
   </div>
 
-  <!-- ─── Main Content ───────────────────────────────────────────────────── -->
+  <!-- ─── Main Content ─────────────────────────────────────────── -->
   <main class="main" id="main">
 
-    <!-- Screen 1: Upload -->
+    <!-- ══ Screen 1: Upload ══ -->
     <section class="screen active" id="uploadScreen" aria-label="Upload photo">
       <div class="hero">
+        <!-- Large italic brand name with gold gradient -->
+        <div class="hero-brand" aria-hidden="true">
+          <span class="hero-brand-text">FridgeChef</span>
+        </div>
         <h1 data-i18n="heroTitle">What's in your fridge?</h1>
         <p data-i18n="heroSubtitle">Snap or upload a photo — our AI chef will identify your ingredients and suggest delicious recipes you can make right now.</p>
       </div>
@@ -109,7 +115,7 @@
         </div>
       </div>
 
-      <!-- Image Preview (hidden until file selected) -->
+      <!-- Image Preview -->
       <div class="preview-wrap" id="previewWrap" hidden>
         <div class="preview-card">
           <img id="previewImg" alt="Selected photo preview" />
@@ -129,7 +135,7 @@
       </div>
     </section>
 
-    <!-- Screen 2: Ingredients -->
+    <!-- ══ Screen 2: Ingredients ══ -->
     <section class="screen" id="ingredientsScreen" aria-label="Review ingredients" hidden>
       <div class="screen-head">
         <button class="back-btn" onclick="showScreen('upload')" aria-label="Go back to upload">
@@ -171,20 +177,49 @@
         </div>
       </div>
 
+      <!-- CTA goes to cuisine screen, not directly to recipes -->
       <div class="fixed-cta">
-        <button class="btn btn-primary btn-lg" id="recipesBtn" onclick="startRecipeGeneration()">
+        <button class="btn btn-primary btn-lg" id="chooseCuisineBtn" onclick="navigateToCuisine()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 2l.01.01M7 2l.01.01M11 2l.01.01M15 2l.01.01M3 6a4 4 0 004 4 4 4 0 004-4M3 10v10a2 2 0 002 2h14a2 2 0 002-2V10"/>
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
           </svg>
-          <span data-i18n="findRecipes">Find Recipes</span>
+          <span data-i18n="chooseCuisineBtn">Choose Cuisine</span>
         </button>
       </div>
     </section>
 
-    <!-- Screen 3: Recipes -->
-    <section class="screen" id="recipesScreen" aria-label="Recipe suggestions" hidden>
+    <!-- ══ Screen 3: Cuisine Selector ══ -->
+    <section class="screen" id="cuisineScreen" aria-label="Choose cuisine" hidden>
       <div class="screen-head">
         <button class="back-btn" onclick="showScreen('ingredients')" aria-label="Go back to ingredients">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span data-i18n="backBtn">Back</span>
+        </button>
+        <div class="screen-title">
+          <h2 data-i18n="chooseCuisineTitle">Choose Your Cuisine</h2>
+          <p data-i18n="chooseCuisineSubtitle">What style of cooking are you craving today?</p>
+        </div>
+      </div>
+
+      <!-- Cuisine cards built dynamically by JS -->
+      <div class="cuisine-grid" id="cuisineGrid"></div>
+
+      <div class="fixed-cta">
+        <button class="btn btn-primary btn-lg" id="startCookBtn" onclick="startRecipeGeneration()" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2l.01.01M7 2l.01.01M11 2l.01.01M15 2l.01.01M3 6a4 4 0 004 4 4 4 0 004-4M3 10v10a2 2 0 002 2h14a2 2 0 002-2V10"/>
+          </svg>
+          <span data-i18n="findRecipesBtn">Find 3 Recipes</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ══ Screen 4: Recipes ══ -->
+    <section class="screen" id="recipesScreen" aria-label="Recipe suggestions" hidden>
+      <div class="screen-head">
+        <button class="back-btn" onclick="showScreen('cuisine')" aria-label="Go back to cuisine">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
@@ -218,18 +253,16 @@
 
   </main>
 
-  <!-- ─── Loading Overlay ────────────────────────────────────────────────── -->
+  <!-- ─── Loading Overlay ──────────────────────────────────────── -->
   <div class="loading-overlay" id="loadingOverlay" hidden aria-live="polite" aria-busy="true">
     <div class="loading-card">
       <div class="chef-spin" aria-hidden="true">👨‍🍳</div>
-      <div class="dots" aria-hidden="true">
-        <span></span><span></span><span></span>
-      </div>
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
       <p class="loading-msg" id="loadingMsg">Analysing your photo…</p>
     </div>
   </div>
 
-  <!-- ─── Saved Recipes Drawer ───────────────────────────────────────────── -->
+  <!-- ─── Saved Recipes Drawer ─────────────────────────────────── -->
   <div class="drawer-backdrop" id="drawerBackdrop" onclick="toggleDrawer()" hidden></div>
   <aside class="drawer" id="savedDrawer" aria-label="Saved recipes" hidden>
     <div class="drawer-head">
@@ -248,7 +281,7 @@
     <div class="drawer-body" id="drawerBody"></div>
   </aside>
 
-  <!-- ─── Recipe Detail Modal ───────────────────────────────────────────── -->
+  <!-- ─── Recipe Detail Modal ──────────────────────────────────── -->
   <div class="modal-backdrop" id="detailBackdrop" onclick="closeDetail()" hidden></div>
   <div class="modal detail-modal" id="detailModal" role="dialog" aria-modal="true" aria-label="Recipe detail" hidden>
     <div class="modal-head">
@@ -261,7 +294,7 @@
     <div class="modal-body" id="detailBody"></div>
   </div>
 
-  <!-- ─── Email Modal ────────────────────────────────────────────────────── -->
+  <!-- ─── Email Modal ───────────────────────────────────────────── -->
   <div class="modal-backdrop" id="emailBackdrop" onclick="closeEmailModal()" hidden></div>
   <div class="modal email-modal" id="emailModal" role="dialog" aria-modal="true" aria-label="Email recipe" hidden>
     <div class="modal-head">
@@ -293,7 +326,7 @@
     </div>
   </div>
 
-  <!-- ─── Toast ──────────────────────────────────────────────────────────── -->
+  <!-- ─── Toast ─────────────────────────────────────────────────── -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
