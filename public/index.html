@@ -5,18 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FridgeChef — AI Recipe Generator</title>
   <meta name="description" content="Upload a photo of your fridge and discover amazing recipes you can make today." />
-  <meta name="theme-color" content="#2c1508" />
+  <meta name="theme-color" content="#3d0e1e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
   <!-- ─── Background ────────────────────────────────────────────────────── -->
-  <!-- Photo layer: fixed full-screen food photography -->
   <div class="bg-photo"  aria-hidden="true"></div>
-  <!-- Warm overlay for depth and readability -->
   <div class="bg-overlay" aria-hidden="true"></div>
 
   <!-- ─── Header ─────────────────────────────────────────────────────────── -->
@@ -26,11 +24,28 @@
         <span class="logo-icon">🍳</span>
         <span class="logo-text">FridgeChef</span>
       </button>
+
+      <!-- Language Selector -->
+      <div class="lang-selector" role="group" aria-label="Language selector">
+        <button class="lang-btn active" data-lang="en" onclick="setLanguage('en')" aria-label="English">
+          <span class="lang-flag">🇬🇧</span>
+          <span class="lang-code">EN</span>
+        </button>
+        <button class="lang-btn" data-lang="zh" onclick="setLanguage('zh')" aria-label="Mandarin Chinese">
+          <span class="lang-flag">🇨🇳</span>
+          <span class="lang-code">中文</span>
+        </button>
+        <button class="lang-btn" data-lang="fr" onclick="setLanguage('fr')" aria-label="French">
+          <span class="lang-flag">🇫🇷</span>
+          <span class="lang-code">FR</span>
+        </button>
+      </div>
+
       <button class="saved-btn" id="savedBtn" onclick="toggleDrawer()" aria-label="View saved recipes">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
         </svg>
-        <span>Saved</span>
+        <span data-i18n="saved">Saved</span>
         <span class="badge-count" id="savedCount" aria-live="polite">0</span>
       </button>
     </div>
@@ -40,17 +55,17 @@
   <div class="step-bar" id="stepBar" aria-label="Progress">
     <div class="step active" id="step1">
       <div class="step-dot"><span>1</span></div>
-      <div class="step-label">Upload Photo</div>
+      <div class="step-label" data-i18n="step1">Upload Photo</div>
     </div>
     <div class="step-connector"></div>
     <div class="step" id="step2">
       <div class="step-dot"><span>2</span></div>
-      <div class="step-label">Review Ingredients</div>
+      <div class="step-label" data-i18n="step2">Review Ingredients</div>
     </div>
     <div class="step-connector"></div>
     <div class="step" id="step3">
       <div class="step-dot"><span>3</span></div>
-      <div class="step-label">Get Recipes</div>
+      <div class="step-label" data-i18n="step3">Get Recipes</div>
     </div>
   </div>
 
@@ -60,8 +75,8 @@
     <!-- Screen 1: Upload -->
     <section class="screen active" id="uploadScreen" aria-label="Upload photo">
       <div class="hero">
-        <h1>What's in your fridge?</h1>
-        <p>Snap or upload a photo — our AI chef will identify your ingredients<br>and suggest delicious recipes you can make right now.</p>
+        <h1 data-i18n="heroTitle">What's in your fridge?</h1>
+        <p data-i18n="heroSubtitle">Snap or upload a photo — our AI chef will identify your ingredients and suggest delicious recipes you can make right now.</p>
       </div>
 
       <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Drop image here or click to upload">
@@ -72,15 +87,15 @@
               <polyline points="21 15 16 10 5 21"/>
             </svg>
           </div>
-          <p class="drop-title">Drag &amp; drop a photo here</p>
-          <p class="drop-subtitle">Supports JPEG, PNG, WebP — max 20 MB</p>
+          <p class="drop-title" data-i18n="dragDrop">Drag &amp; drop a photo here</p>
+          <p class="drop-subtitle" data-i18n="uploadHint">Supports JPEG, PNG, WebP — max 20 MB</p>
           <div class="upload-actions">
             <label class="btn btn-primary">
               <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png,image/webp,image/gif" hidden />
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12"/>
               </svg>
-              Upload Photo
+              <span data-i18n="uploadPhoto">Upload Photo</span>
             </label>
             <label class="btn btn-outline">
               <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
@@ -88,7 +103,7 @@
                 <path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/>
                 <circle cx="12" cy="13" r="4"/>
               </svg>
-              Take Photo
+              <span data-i18n="takePhoto">Take Photo</span>
             </label>
           </div>
         </div>
@@ -102,14 +117,14 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/>
             </svg>
-            Change photo
+            <span data-i18n="changePhoto">Change photo</span>
           </button>
         </div>
         <button class="btn btn-primary btn-lg" id="analyseBtn" onclick="startAnalysis()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
           </svg>
-          Identify Ingredients
+          <span data-i18n="identifyBtn">Identify Ingredients</span>
         </button>
       </div>
     </section>
@@ -121,11 +136,11 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
-          Back
+          <span data-i18n="backBtn">Back</span>
         </button>
         <div class="screen-title">
-          <h2>Found Ingredients</h2>
-          <p id="ingredientSummary">Edit ingredients before finding recipes.</p>
+          <h2 data-i18n="foundIngredients">Found Ingredients</h2>
+          <p id="ingredientSummary" data-i18n="editBefore">Edit ingredients before finding recipes.</p>
         </div>
       </div>
 
@@ -138,7 +153,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
           </svg>
-          Tap × to remove • type below to add more
+          <span data-i18n="editorHint">Tap × to remove • type below to add more</span>
         </p>
         <div class="chip-wrap" id="chipWrap" aria-label="Ingredient list"></div>
         <div class="add-row">
@@ -150,8 +165,9 @@
             maxlength="60"
             onkeydown="onAddKeydown(event)"
             aria-label="New ingredient name"
+            data-i18n-placeholder="addPlaceholder"
           />
-          <button class="btn btn-secondary" onclick="addIngredient()">Add</button>
+          <button class="btn btn-secondary" onclick="addIngredient()" data-i18n="addBtn">Add</button>
         </div>
       </div>
 
@@ -160,7 +176,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 2l.01.01M7 2l.01.01M11 2l.01.01M15 2l.01.01M3 6a4 4 0 004 4 4 4 0 004-4M3 10v10a2 2 0 002 2h14a2 2 0 002-2V10"/>
           </svg>
-          Find Recipes
+          <span data-i18n="findRecipes">Find Recipes</span>
         </button>
       </div>
     </section>
@@ -172,11 +188,11 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="15 18 9 12 15 6"/>
           </svg>
-          Back
+          <span data-i18n="backBtn">Back</span>
         </button>
         <div class="screen-title">
-          <h2>Recipe Suggestions</h2>
-          <p id="recipeSummary">Based on your ingredients</p>
+          <h2 data-i18n="recipeSuggestions">Recipe Suggestions</h2>
+          <p id="recipeSummary" data-i18n="basedOn">Based on your ingredients</p>
         </div>
       </div>
 
@@ -185,14 +201,14 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"/>
           </svg>
-          Use What I Have
+          <span data-i18n="tabHave">Use What I Have</span>
           <span class="tab-badge" id="countAvail">0</span>
         </button>
         <button class="tab" id="tabExtra" role="tab" aria-selected="false" onclick="switchTab('extra')">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          Need a Few More
+          <span data-i18n="tabExtra">Need a Few More</span>
           <span class="tab-badge" id="countExtra">0</span>
         </button>
       </div>
@@ -221,7 +237,7 @@
         <svg width="18" height="18" viewBox="0 0 24 24" fill="#ef4444" stroke="#ef4444" stroke-width="1" aria-hidden="true">
           <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
         </svg>
-        Saved Recipes
+        <span data-i18n="savedRecipes">Saved Recipes</span>
       </h3>
       <button class="icon-btn" onclick="toggleDrawer()" aria-label="Close saved recipes">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -249,7 +265,7 @@
   <div class="modal-backdrop" id="emailBackdrop" onclick="closeEmailModal()" hidden></div>
   <div class="modal email-modal" id="emailModal" role="dialog" aria-modal="true" aria-label="Email recipe" hidden>
     <div class="modal-head">
-      <h3>📧 Email This Recipe</h3>
+      <h3 data-i18n="emailTitle">📧 Email This Recipe</h3>
       <button class="icon-btn" onclick="closeEmailModal()" aria-label="Close email dialog">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
@@ -257,8 +273,8 @@
       </button>
     </div>
     <div class="modal-body">
-      <p>Enter your email and we'll send the full recipe with instructions.</p>
-      <label class="field-label" for="emailInput">Your email address</label>
+      <p data-i18n="emailDesc">Enter your email and we'll send the full recipe with instructions.</p>
+      <label class="field-label" for="emailInput" data-i18n="emailLabel">Your email address</label>
       <input
         type="email"
         id="emailInput"
@@ -266,12 +282,13 @@
         placeholder="you@example.com"
         onkeydown="onEmailKeydown(event)"
         autocomplete="email"
+        data-i18n-placeholder="emailPlaceholder"
       />
       <button class="btn btn-primary btn-lg" id="sendEmailBtn" onclick="sendEmail()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
         </svg>
-        Send Recipe
+        <span data-i18n="sendRecipe">Send Recipe</span>
       </button>
     </div>
   </div>
